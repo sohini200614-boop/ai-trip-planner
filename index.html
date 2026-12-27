@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Trip Planner — India & World Explorer</title>
+    <style>
+        :root {
+            --deep-1: #041318;
+            --deep-2: #08292e;
+            --deep-3: #0d1d33;
+            --teal-glow: #14b89c;
+            --gold-accent: #f4b860;
+            --coral-accent: #f07b54;
+            --glass-bg: rgba(9, 31, 38, 0.76);
+            --glass-card: rgba(11, 38, 46, 0.84);
+            --glass-border: rgba(94, 219, 196, 0.24);
+            --text-main: #eef8f6;
+            --text-muted: #9ec2bc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Deep Full-Page Animated Gradient Background */
+        body {
+            background: linear-gradient(-45deg, #041318, #092c30, #111c38, #062426);
+            background-size: 400% 400%;
+            animation: deepAurora 18s ease infinite;
+            position: relative;
+            padding-bottom: 90px;
+        }
+
+        @keyframes deepAurora {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Full-Screen Fixed Animated Background Layer */
+        .bg-stage {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* Glowing Deep Color Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(75px);
+            opacity: 0.42;
+            animation: orbFloat 20s ease-in-out infinite alternate;
+        }
+
+        .orb.o1 {
+            width: 420px;
+            height: 420px;
+            background: #0d7a68;
+            top: -80px;
+            left: -90px;
+        }
+
+        .orb.o2 {
+            width: 460px;
+            height: 460px;
+            background: #1c3d7a;
+            bottom: 8%;
+            right: -110px;
+            animation-delay: -6s;
+        }
+
+        .orb.o3 {
+            width: 320px;
+            height: 320px;
+            background: #7a3e1d;
+            top: 45%;
+            left: 32%;
+            opacity: 0.25;
+            animation-delay: -12s;
+        }
+
+        @keyframes orbFloat {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(45px, -35px) scale(1.12);
+            }
+        }
+
+        /* Twinkling Stars in Deep Background */
+        .stars {
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 28% 64%, rgba(160, 245, 230, 0.6) 50%, transparent 100%),
+                radial-gradient(2px 2px at 47% 22%, rgba(244, 184, 96, 0.65) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 68% 76%, rgba(255, 255, 255, 0.6) 50%, transparent 100%),
+                radial-gradient(2px 2px at 84% 31%, rgba(160, 245, 230, 0.7) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 91% 82%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 19% 88%, rgba(244, 184, 96, 0.55) 50%, transparent 100%);
+            animation: twinkle 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% {
+                opacity: 0.45;
+            }
+
+            100% {
+                opacity: 0.95;
+            }
+        }
+
+        /* Floating Full-Page Tourist Place Silhouettes */
+        .floating-monument {
+            position: absolute;
+            color: rgba(126, 232, 212, 0.14);
+            filter: drop-shadow(0 0 18px rgba(20, 184, 156, 0.18));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            animation: monumentDrift var(--dur, 24s) ease-in-out infinite alternate;
+        }
+
+        .floating-monument span {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: rgba(244, 184, 96, 0.28);
+        }
+
+        @keyframes monumentDrift {
+            0% {
+                transform: translateY(0px) translateX(0px) rotate(-1.5deg);
+            }
+
+            50% {
+                transform: translateY(-22px) translateX(16px) rotate(1.5deg);
+            }
+
+            100% {
+                transform: translateY(10px) translateX(-14px) rotate(-1deg);
+            }
+        }
+
+        /* Fixed Panoramic World + India Horizon at Bottom */
+        .bottom-skyline {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 95px;
+            opacity: 0.18;
+            animation: horizonPan 55s linear infinite;
+        }
+
+        @keyframes horizonPan {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Content Layer above Background */
+        .page-layer {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Hero Header */
+        .hero {
+            position: relative;
+            padding: 36px 16px 64px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .badge-pill {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: rgba(20, 184, 156, 0.16);
+            border: 1px solid rgba(94, 219, 196, 0.35);
+            color: #8cf2df;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: clamp(28px, 4.5vw, 42px);
+            background: linear-gradient(90deg, #ffffff, #9ef7e6, #f4b860);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+            animation: fadeDown 0.7s ease-out;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 16px;
+            animation: fadeDown 0.9s ease-out;
+        }
+
+        /* Animated Airplane across screen */
+        .flight-track {
+            position: absolute;
+            top: 20px;
+            left: -10%;
+            width: 120%;
+            pointer-events: none;
+        }
+
+        .plane {
+            display: inline-block;
+            font-size: 22px;
+            animation: flyAcross 18s linear infinite;
+            filter: drop-shadow(0 0 10px rgba(244, 184, 96, 0.7));
+        }
+
+        @keyframes flyAcross {
+            0% {
+                transform: translateX(-60px) translateY(8px) rotate(6deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            50% {
+                transform: translateX(52vw) translateY(-12px) rotate(-2deg);
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateX(110vw) translateY(6px) rotate(6deg);
+                opacity: 0;
+            }
+        }
+
+        /* Dual Landmark Marquee Strip */
+        .showcase-wrap {
+            max-width: 960px;
+            margin: -34px auto 20px;
+            padding: 0 12px;
+        }
+
+        .marquee-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 13px 0;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+        }
+
+        .marquee-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold-accent);
+            text-align: center;
+            margin-bottom: 9px;
+        }
+
+        .marquee-row {
+            display: flex;
+            width: max-content;
+            gap: 12px;
+            padding: 4px 0;
+        }
+
+        .marquee-row.left {
+            animation: scrollLeft 34s linear infinite;
+        }
+
+        .marquee-row.right {
+            animation: scrollRight 38s linear infinite;
+            margin-top: 6px;
+        }
+
+        .marquee-box:hover .marquee-row {
+            animation-play-state: paused;
+        }
+
+        @keyframes scrollLeft {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        @keyframes scrollRight {
+            0% {
+                transform: translateX(-50%);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .landmark-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(16, 48, 56, 0.85);
+            border: 1px solid rgba(94, 219, 196, 0.22);
+            border-radius: 12px;
+            padding: 7px 14px 7px 9px;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+            user-select: none;
+        }
+
+        .landmark-chip:hover {
+            transform: translateY(-3px) scale(1.04);
+            border-color: var(--gold-accent);
+            background: rgba(23, 66, 77, 0.95);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .landmark-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .landmark-chip .title {
+            font-weight: 700;
+            font-size: 13.5px;
+            color: #ffffff;
+            display: block;
+            line-height: 1.2;
+        }
+
+        .landmark-chip .loc {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* Main Container & Frosted Glass Form */
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        form,
+        .card {
+            background: var(--glass-card);
+            backdrop-filter: blur(16px);
+            padding: 24px;
+            border-radius: 18px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+            margin: 18px 0;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 13.5px;
+            color: #cbe6e1;
+            margin: 12px 0;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 12px 14px;
+            margin-top: 6px;
+            border-radius: 10px;
+            font-size: 15.5px;
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s, background 0.2s;
+        }
+
+        input,
+        select {
+            background: rgba(4, 19, 24, 0.72);
+            color: #ffffff;
+            border: 1px solid rgba(94, 219, 196, 0.28);
+        }
+
+        input::placeholder {
+            color: #6e948e;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--teal-glow);
+            box-shadow: 0 0 0 3px rgba(20, 184, 156, 0.25);
+        }
+
+        .pulse-highlight {
+            animation: inputPulse 0.75s ease;
+        }
+
+        @keyframes inputPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(244, 184, 96, 0.8);
+                border-color: var(--gold-accent);
+            }
+
+            100% {
+                box-shadow: 0 0 0 12px rgba(244, 184, 96, 0);
+            }
+        }
+
+        button {
+            border: 0;
+            background: linear-gradient(135deg, #0d947e, #14b89c);
+            color: #031714;
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            margin-top: 16px;
+            box-shadow: 0 6px 20px rgba(20, 184, 156, 0.35);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #12ab92, #22d3b5);
+            box-shadow: 0 8px 26px rgba(20, 184, 156, 0.5);
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .card h2,
+        .card h3 {
+            color: #7ef2dd;
+            margin-top: 0;
+        }
+
+        .card ul {
+            padding-left: 20px;
+            line-height: 1.7;
+        }
+
+        .card li {
+            margin: 4px 0;
+        }
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(94, 219, 196, 0.16);
+        }
+
+        .total {
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--gold-accent);
+            margin-bottom: 4px;
+        }
+
+        .message {
+            padding: 14px 16px;
+            background: rgba(20, 184, 156, 0.16);
+            border-left: 4px solid var(--teal-glow);
+            border-radius: 10px;
+        }
+
+        .error {
+            background: rgba(217, 67, 46, 0.22);
+            border-left-color: #ff6b57;
+            color: #ffd4ce;
+        }
+
+        .muted {
+            color: var(--text-muted);
+        }
+
+        /* Footer Credit */
+        .site-footer {
+            text-align: center;
+            margin: 36px auto 12px;
+            padding: 14px 20px;
+            max-width: 760px;
+            font-size: 14.5px;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+        }
+
+        .site-footer span {
+            color: var(--gold-accent);
+            font-weight: 700;
+        }
+
+        /* Card Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            animation: cardUp 0.48s ease forwards;
+        }
+
+        @keyframes cardUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 560px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .floating-monument {
+                transform: scale(0.75);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Full-Page Deep Animated Background Stage -->
+    <div class="bg-stage" aria-hidden="true">
+        <div class="orb o1"></div>
+        <div class="orb o2"></div>
+        <div class="orb o3"></div>
+        <div class="stars"></div>
+
+        <!-- Floating Monument 1: Red Fort (Top Left) -->
+        <div class="floating-monument" style="top: 14%; left: 4%; --dur: 22s;">
+            <svg width="115" height="72" viewBox="0 0 120 75" fill="currentColor">
+                <path
+                    d="M5,75 L5,36 L18,36 L18,22 Q25,12 32,22 L32,36 L52,36 L52,18 Q60,6 68,18 L68,36 L88,36 L88,22 Q95,12 102,22 L102,36 L115,36 L115,75 L72,75 L72,54 Q60,42 48,54 L48,75 Z" />
+            </svg>
+            <span>Red Fort</span>
+        </div>
+
+        <!-- Floating Monument 2: Sydney Opera House (Top Right) -->
+        <div class="floating-monument" style="top: 18%; right: 4%; --dur: 26s; animation-delay: -5s;">
+            <svg width="130" height="72" viewBox="0 0 130 75" fill="currentColor">
+                <path d="M8,68 Q28,12 62,56 Q80,6 116,58 L124,68 Z" />
+                <path d="M44,68 Q66,24 96,64 L96,68 Z" opacity="0.7" />
+            </svg>
+            <span>Opera House</span>
+        </div>
+
+        <!-- Floating Monument 3: Taj Mahal (Mid Left) -->
+        <div class="floating-monument" style="top: 52%; left: 3%; --dur: 28s; animation-delay: -9s;">
+            <svg width="115" height="80" viewBox="0 0 120 80" fill="currentColor">
+                <rect x="12" y="26" width="5" height="54" />
+                <rect x="103" y="26" width="5" height="54" />
+                <path d="M26,80 L26,42 L42,42 Q60,10 78,42 L94,42 L94,80 L70,80 L70,58 Q60,46 50,58 L50,80 Z" />
+            </svg>
+            <span>Taj Mahal</span>
+        </div>
+
+        <!-- Floating Monument 4: Eiffel Tower (Mid Right) -->
+        <div class="floating-monument" style="top: 54%; right: 5%; --dur: 24s; animation-delay: -3s;">
+            <svg width="90" height="95" viewBox="0 0 90 95" fill="currentColor">
+                <path
+                    d="M42,6 L48,6 L54,44 L72,88 L58,88 L50,66 L40,66 L32,88 L18,88 L36,44 Z M45,18 L41,38 L49,38 Z" />
+            </svg>
+            <span>Eiffel Tower</span>
+        </div>
+
+        <!-- Floating Monument 5: Colosseum (Lower Left) -->
+        <div class="floating-monument" style="top: 78%; left: 8%; --dur: 25s; animation-delay: -11s;">
+            <svg width="110" height="62" viewBox="0 0 110 62" fill="currentColor">
+                <path
+                    d="M8,60 L8,18 L55,26 L102,18 L102,60 Z M20,28 L20,40 L30,40 L30,28 Z M42,30 L42,42 L52,42 L52,30 Z M64,30 L64,42 L74,42 L74,30 Z M84,28 L84,40 L94,40 L94,28 Z" />
+            </svg>
+            <span>Colosseum</span>
+        </div>
+
+        <!-- Floating Monument 6: Pyramids of Giza (Lower Right) -->
+        <div class="floating-monument" style="top: 80%; right: 9%; --dur: 27s; animation-delay: -7s;">
+            <svg width="120" height="62" viewBox="0 0 120 62" fill="currentColor">
+                <polygon points="8,60 46,12 84,60" />
+                <polygon points="62,60 88,24 114,60" opacity="0.75" />
+            </svg>
+            <span>Giza Pyramids</span>
+        </div>
+
+        <!-- Continuous Scrolling Panoramic Skyline at Bottom of Viewport -->
+        <svg class="bottom-skyline" viewBox="0 0 2400 100" preserveAspectRatio="none" fill="#63e6ce">
+            <path d="M0,100 L0,62 L35,62 L35,44 Q45,30 55,44 L55,62 L95,62 L95,38 Q110,20 125,38 L125,62 L165,62 L165,44 Q175,30 185,44 L185,62 L240,62
+             L265,62 L265,36 L272,36 L272,62 L295,62 Q320,20 345,62 L368,62 L368,36 L375,36 L375,62 L440,62
+             Q475,18 525,68 Q555,10 615,72 Q640,34 680,76 L740,76
+             L770,76 L792,38 L800,10 L806,10 L814,38 L836,76 L910,76
+             L955,24 L1005,76 L1045,36 L1085,76 L1140,76 L1140,42 L1175,42 L1175,66 Q1190,48 1205,66 L1205,42 L1240,42 L1240,100
+             L1200,100 L1200,62 L1235,62 L1235,44 Q1245,30 1255,44 L1255,62 L1295,62 L1295,38 Q1310,20 1325,38 L1325,62 L1365,62 L1365,44 Q1375,30 1385,44 L1385,62 L1440,62
+             L1465,62 L1465,36 L1472,36 L1472,62 L1495,62 Q1520,20 1545,62 L1568,62 L1568,36 L1575,36 L1575,62 L1640,62
+             Q1675,18 1725,68 Q1755,10 1815,72 Q1840,34 1880,76 L1940,76
+             L1970,76 L1992,38 L2000,10 L2006,10 L2014,38 L2036,76 L2110,76
+             L2155,24 L2205,76 L2245,36 L2285,76 L2340,76 L2340,42 L2375,42 L2375,66 Q2390,48 2400,66 L2400,100 Z" />
+        </svg>
+    </div>
+
+    <!-- Foreground Interactive Content -->
+    <div class="page-layer">
+        <header class="hero">
+            <div class="flight-track"><span class="plane">✈️</span></div>
+            <div class="hero-content">
+                <span class="badge-pill">India & World Heritage Explorer</span>
+                <h1>AI Trip & Budget Planner</h1>
+                <p>Discover iconic wonders, interest-tailored routes, and smart INR budgets.</p>
+            </div>
+        </header>
+
+        <!-- Animated Dual-Row Landmark Showcase -->
+        <section class="showcase-wrap" aria-label="Featured Destinations">
+            <div class="marquee-box">
+                <div class="marquee-label">Click any monument to set your destination</div>
+                <div class="marquee-row left" id="india-track"></div>
+                <div class="marquee-row right" id="world-track"></div>
+            </div>
+        </section>
+
+        <main>
+            <form id="form">
+                <div class="grid">
+                    <label>Travelling from
+                        <input name="origin" placeholder="e.g. Kolkata" required maxlength="80">
+                    </label>
+                    <label>Travelling to
+                        <input id="dest-input" name="destination" placeholder="e.g. Delhi, Sydney, Paris" required
+                            maxlength="80">
+                    </label>
+                    <label>Number of days
+                        <input name="days" type="number" min="2" max="15" value="5" required>
+                    </label>
+                    <label>Number of people
+                        <input name="people" type="number" min="1" max="20" value="2" required>
+                    </label>
+                </div>
+                <label>Interests (optional)
+                    <input name="interests" maxlength="120" placeholder="e.g. beaches, temples, museums, mountains">
+                </label>
+                <label>Travel style
+                    <select name="style">
+                        <option value="budget">Budget</option>
+                        <option value="mid" selected>Mid-range</option>
+                        <option value="luxury">Luxury</option>
+                    </select>
+                </label>
+                <label>Maximum budget in INR (0 = no limit)
+                    <input name="limit" type="number" min="0" value="0">
+                </label>
+                <button id="button" type="submit">Plan my trip</button>
+            </form>
+
+            <section id="result" aria-live="polite"></section>
+        </main>
+
+        <footer class="site-footer">
+            by <span>Sohini Chakraborty</span>
+        </footer>
+    </div>
+
+    <script>
+        const INDIA_LANDMARKS = [
+            { name: "Red Fort", city: "Delhi", bg: "rgba(240, 123, 84, 0.2)", color: "#ff9d7d", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M3 27V14h3v-3a2 2 0 0 1 4 0v3h12v-3a2 2 0 0 1 4 0v3h3v13H19v-6a3 3 0 0 0-6 0v6H3zm13-21l3 4h-6l3-4z"/></svg>` },
+            { name: "Taj Mahal", city: "Agra", bg: "rgba(20, 184, 156, 0.2)", color: "#6ef7df", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M4 27V12h2v15H4zm22 0V12h2v15h-2zM9 27V16h3c0-4 4-8 4-8s4 4 4 8h3v11h-5v-5a2 2 0 0 0-4 0v5H9z"/></svg>` },
+            { name: "Hawa Mahal", city: "Jaipur", bg: "rgba(244, 184, 96, 0.22)", color: "#ffd085", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M6 27l2-14 4-4 4-4 4 4 4 4 2 14H6zm5-11v3h2v-3h-2zm4 0v3h2v-3h-2zm4 0v3h2v-3h-2z"/></svg>` },
+            { name: "Gateway of India", city: "Mumbai", bg: "rgba(244, 184, 96, 0.2)", color: "#f4b860", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M5 27V11h6v16H5zm16 0V11h6v16h-6zM11 11h10v6a5 5 0 0 0-10 0v-6z"/></svg>` },
+            { name: "India Gate", city: "New Delhi", bg: "rgba(240, 123, 84, 0.2)", color: "#ffb296", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M7 27V8h18v19h-5v-9a4 4 0 0 0-8 0v9H7z"/></svg>` },
+            { name: "Victoria Memorial", city: "Kolkata", bg: "rgba(96, 165, 250, 0.22)", color: "#93c5fd", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M3 27v-8h7v-3a6 6 0 0 1 12 0v3h7v8H3zm13-19l2 3h-4l2-3z"/></svg>` }
+        ];
+
+        const WORLD_LANDMARKS = [
+            { name: "Sydney Opera House", city: "Sydney", bg: "rgba(56, 189, 248, 0.22)", color: "#7dd3fc", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M3 25Q9 9 17 21Q21 7 29 22v3H3z"/></svg>` },
+            { name: "Eiffel Tower", city: "Paris", bg: "rgba(192, 132, 252, 0.22)", color: "#d8b4fe", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M15 4h2l3 13 5 10h-4l-2-5h-6l-2 5H7l5-10 3-13zm1 6l-1.5 6h3L16 10z"/></svg>` },
+            { name: "Colosseum", city: "Rome", bg: "rgba(251, 146, 60, 0.22)", color: "#fdba74", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M4 26V11l12 3 12-3v15H4zm4-9v4h3v-4H8zm6 0v4h4v-4h-4zm7 0v4h3v-4h-3z"/></svg>` },
+            { name: "Statue of Liberty", city: "New York", bg: "rgba(45, 212, 191, 0.22)", color: "#5eead4", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M11 27l2-13-3-3 2-2 3 2V5h2v6l3-2 2 2-3 3 2 13H11z"/></svg>` },
+            { name: "Pyramids of Giza", city: "Cairo", bg: "rgba(250, 204, 21, 0.22)", color: "#fde047", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><polygon points="3,26 14,9 24,26"/><polygon points="18,26 24,15 30,26"/></svg>` },
+            { name: "Great Wall", city: "Beijing", bg: "rgba(167, 139, 250, 0.22)", color: "#c4b5fd", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M3 25l8-11h10l8 11H3zm6-14h3v3H9v-3zm11 0h3v3h-3v-3z"/></svg>` }
+        ];
+
+        const destInput = document.getElementById("dest-input");
+
+        function renderMarquee(trackId, items) {
+            const track = document.getElementById(trackId);
+            [...items, ...items].forEach(item => {
+                const chip = document.createElement("div");
+                chip.className = "landmark-chip";
+                chip.title = `Click to plan a trip to ${item.city}`;
+                chip.innerHTML = `
+      <span class="landmark-icon" style="background:${item.bg};color:${item.color}">${item.svg}</span>
+      <span>
+        <span class="title">${item.name}</span>
+        <span class="loc">${item.city}</span>
+      </span>
+    `;
+                chip.addEventListener("click", () => {
+                    destInput.value = item.city;
+                    destInput.classList.remove("pulse-highlight");
+                    void destInput.offsetWidth;
+                    destInput.classList.add("pulse-highlight");
+                    destInput.focus();
+                });
+                track.appendChild(chip);
+            });
+        }
+
+        renderMarquee("india-track", INDIA_LANDMARKS);
+        renderMarquee("world-track", WORLD_LANDMARKS);
+
+        const form = document.getElementById("form");
+        const out = document.getElementById("result");
+        const button = document.getElementById("button");
+        const money = n => "₹" + Number(n).toLocaleString("en-IN");
+
+        function add(parent, tag, text, cls = "") {
+            const el = document.createElement(tag);
+            el.textContent = text ?? "";
+            if (cls) el.className = cls;
+            parent.appendChild(el);
+            return el;
+        }
+
+        function showPlan(data) {
+            const p = data.plan;
+            add(out, "h2", `${p.origin} → ${p.destination}`, "message reveal");
+            add(out, "p", p.travel, "reveal");
+            add(out, "h2", "Your day-by-day itinerary", "reveal");
+
+            p.days.forEach((day, i) => {
+                const c = add(out, "article", "", "card reveal");
+                c.style.animationDelay = `${i * 0.08}s`;
+                add(c, "h3", `Day ${i + 1} — ${day.town}`);
+                const ul = add(c, "ul", "");
+                day.spots.forEach(s => add(ul, "li", s));
+                if (i < p.days.length - 1) add(c, "p", `Stay in: ${day.stay_in}`, "muted");
+            });
+
+            const c = add(out, "article", "", "card reveal");
+            c.style.animationDelay = `${p.days.length * 0.08}s`;
+            add(c, "h2", `Estimated budget — ${data.style} style`);
+            Object.entries(data.costs).forEach(([name, amount]) => {
+                const row = add(c, "div", "", "cost-row");
+                add(row, "span", name);
+                add(row, "strong", money(amount));
+            });
+            const row = add(c, "div", "", "cost-row");
+            add(row, "span", "10% buffer");
+            add(row, "strong", money(data.buffer));
+            add(c, "p", `Total estimated budget: ${money(data.total)}`, "total");
+            if (data.limit > 0) {
+                add(
+                    c,
+                    "p",
+                    data.over_budget
+                        ? `This estimate is ${money(data.budget_difference)} above your budget, even with budget travel style.`
+                        : `You have approximately ${money(data.budget_difference)} left.`,
+                    "message"
+                );
+            }
+            add(out, "p", data.note, "muted");
+        }
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            button.disabled = true;
+            button.textContent = "Planning...";
+            out.textContent = "";
+            add(out, "p", "Finding your destination and preparing your itinerary...", "message");
+            try {
+                const response = await fetch("/plan", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(Object.fromEntries(new FormData(form).entries()))
+                });
+                const text = await response.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch {
+                    throw new Error(`Server returned invalid response (${response.status}): ${text.slice(0, 120)}`);
+                }
+                if (!response.ok) throw new Error(data.error || "Unable to plan this trip.");
+                out.textContent = "";
+                showPlan(data);
+            } catch (error) {
+                out.textContent = "";
+                add(out, "p", error.message || "Something went wrong. Please try again.", "message error");
+            } finally {
+                button.disabled = false;
+                button.textContent = "Plan my trip";
+            }
+        });
+    </script>
+</body>
+
+</html>
